@@ -61,7 +61,6 @@ global using size_t = ulong;
 
 using Crt;
 using Crt.System;
-using Crt.Core;
 using static Crt.stdio;
 using static Crt.ctype;
 using static Crt.@string;
@@ -77,7 +76,7 @@ public static partial class ini
 	/* Used by ini_parse_string() to keep track of @string parsing state. */
 	struct ini_parse_string_ctx
 	{
-		public ReadOnlyPointer<char> ptr;
+		public ConstPointer<char> ptr;
 		public size_t num_left;
 	}
 
@@ -92,7 +91,7 @@ public static partial class ini
 	}
 
 	/* Return pointer to first non-whitespace char in given @string. */
-	static Pointer<char> ini_lskip(ReadOnlyPointer<char> s)
+	static Pointer<char> ini_lskip(ConstPointer<char> s)
 	{
 		while (x_(s) && isspace(x(s)))
 			s++;
@@ -102,7 +101,7 @@ public static partial class ini
 	/* Return pointer to first char (of chars) or inline comment in given @string,
 	   or pointer to NUL at end of @string if neither found. Inline comment must
 	   be prefixed by a whitespace character to register as a comment. */
-	static Pointer<char> ini_find_chars_or_comment(ReadOnlyPointer<char> s, ReadOnlyCharPointer chars)
+	static Pointer<char> ini_find_chars_or_comment(ConstPointer<char> s, ConstPointer<char> chars)
 	{
 #if INI_ALLOW_INLINE_COMMENTS
 		bool  was_space = false;
@@ -124,19 +123,19 @@ public static partial class ini
 
 	/* Similar to strncpy, but ensures dest (size bytes) is
 	   NUL-terminated, and doesn't pad with NULs. */
-	static Pointer<char> ini_strncpy0(Pointer<char> dest, ReadOnlyPointer<char> src, size_t size)
+	static Pointer<char> ini_strncpy0(Pointer<char> dest, ConstPointer<char> src, size_t size)
 	{
 		return strncpy(dest, src, size);
 	}
 
 	/* See documentation in header file. */
 	static int ini_parse_stream(ini_reader reader, ref ini_parse_string_ctx stream, ini_handler handler,
-						 Pointer user)
+						 VoidPointer user)
 	{
 		throw new NotImplementedException();
 	}
-	public static partial int ini_parse_stream(ini_reader reader, Pointer<FILE> stream, ini_handler handler,
-						 Pointer<int> user)
+	public static partial int ini_parse_stream(ini_reader reader, VoidPointer stream, ini_handler handler,
+						VoidPointer user)
 	{
 		/* Uses a fair bit of stack (use heap instead if you need to) */
 		#if INI_USE_STACK
@@ -177,7 +176,7 @@ public static partial class ini
 		#if INI_HANDLER_LINENO
 		//#define HANDLER(u, s, n, v) handler(u, s, n, v, lineno)
 		#else
-		var HANDLER = (Pointer<int> u, Pointer<char> s, Pointer<char> n, Pointer<char> v) => handler(u, s, n, v);
+		var HANDLER = (VoidPointer u, Pointer<char> s, Pointer<char> n, Pointer<char> v) => handler(u, s, n, v);
 		#endif
 
 		/* Scan through stream line by line */
@@ -320,14 +319,14 @@ public static partial class ini
 	}
 
 	/* See documentation in header file. */
-	public static partial int ini_parse_file(Pointer<FILE> file, ini_handler handler, Pointer<int> user)
+	public static partial int ini_parse_file(Pointer<FILE> file, ini_handler handler, VoidPointer user)
 	{
-		static Pointer<char> fgets(Pointer<char> str, int n, Pointer<FILE> stream) => stdio.fgets(str, n, (Pointer<FILE>)stream);
+		static Pointer<char> fgets(Pointer<char> str, int n, VoidPointer stream) => stdio.fgets(str, n, (Pointer<FILE>)stream);
 		return ini_parse_stream((ini_reader)fgets, file, handler, user);
 	}
 
 	/* See documentation in header file. */
-	public static partial int ini_parse(ReadOnlyCharPointer filename, ini_handler handler, Pointer<int> user)
+	public static partial int ini_parse(ConstPointer<char> filename, ini_handler handler, VoidPointer user)
 	{
 		Pointer<FILE> file;
 		int error;
