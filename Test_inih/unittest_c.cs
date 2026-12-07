@@ -1,5 +1,7 @@
-﻿using Crt;
-using System.Xml.Linq;
+﻿global using ConstVoidPointer = Crt.ConstPointer<Crt.Void>;
+global using VoidPointer = Crt.Pointer<Crt.Void>;
+
+using Crt;
 using static Crt.stdio;
 using static Crt.stdlib;
 using static Crt.@string;
@@ -7,10 +9,12 @@ using static inih.ini;
 
 namespace Test_inih;
 
+#pragma warning disable CS8981 // The type name only contains lower-cased ascii characters. Such names may become reserved for the language.
+#pragma warning disable IDE1006 // Naming Styles
 internal static partial class unittest
 {
-	static int[] User_ = [default]; 	static ref int User => ref User_[0];
-	static char[] Prev_section = new char[50];
+	static readonly int[] User_ = [default]; 	static ref int User => ref User_[0];
+	static readonly char[] Prev_section = new char[50];
 
 #if INI_HANDLER_LINENO
 	int dumper(void* user, const char* section, const char* name,
@@ -20,7 +24,7 @@ internal static partial class unittest
 		   ConstPointer<char> value)
 #endif
 	{
-		User = x((Pointer<int>)user);
+		User = x((Pointer<int>?)user);
 		if (!name || (bool)strcmp(section, Prev_section))
 		{
 			printf("... [%s]\n", section);
@@ -48,10 +52,11 @@ internal static partial class unittest
 	}
 
 
-	static int parse(ConstPointer<char> fname) =>  parse_.Invoke(fname);
-	static class parse_
+	static int parse(ConstPointer<char> fname) =>  parse_(fname);
+	static int parse_(ConstPointer<char> fname) => parse_impl_.Invoke(fname);
+	static class parse_impl_
 	{
-		static int[] u_ = [100]; static ref int u => ref u_[0];
+		static readonly int[] u_ = [100]; static ref int u => ref u_[0];
 		static internal int Invoke(ConstPointer<char> fname)
 		{
 			int e;
@@ -66,6 +71,6 @@ internal static partial class unittest
 
 	internal static int parse(string fname)
 	{
-		return parse(fname.AsConstPointer());
+		return parse_(fname);
 	}
 }

@@ -1,12 +1,38 @@
 // inih.cpp : This file contains the 'main' function. Program execution begins and ends there.
 //
 
+#include <stdlib.h>
+#include <assert.h>
+
 #include <iostream>
 
 #include "ini.h"
 
 int main()
 {
+    //const void* p = malloc(100);
+    //free(p);
+
+
+    auto pMalloc = (int*)malloc(sizeof(int) * 5);
+    assert(pMalloc != NULL);
+    auto pInts = pMalloc;
+    for (int i = 0; i < 5; i++)
+        pInts[i] = i +1;
+    assert(pInts[2] == 3);
+
+    pInts++; pInts++;
+    assert(pInts[0] == 3);
+    auto pRealloc = (int*)realloc(pMalloc, sizeof(int) * 5000);
+    assert(pRealloc != NULL);
+    assert(pMalloc != pRealloc);
+
+    //assert(pInts[0] == 3); // memory has been freed
+    //assert(pMalloc[2] == 3); // memory has been freed
+    assert(pRealloc[2] == 3);
+
+    free(pRealloc);
+
     std::cout << "Hello World!\n";
 }
 

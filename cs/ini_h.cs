@@ -67,12 +67,12 @@ public static partial class ini
 	/* Same as ini_parse(), but takes a zero-terminated string with the INI data
 	   instead of a file. Useful for parsing INI data from a network socket or
 	   which is already in memory. */
-	public static partial int ini_parse_string(ConstPointer<char> @string, ini_handler handler, VoidPointer user);
+	//public static partial int ini_parse_string(ReadOnlyCharPointer @string, ini_handler handler, VoidPointer user);
 
 	/* Same as ini_parse_string(), but takes a string and its length, avoiding
 	   strlen(). Useful for parsing INI data from a network socket or which is
 	   already in memory, or interfacing with C++ std::string_view. */
-	public static partial int ini_parse_string_length(ConstPointer<char> @string, size_t length, ini_handler handler, VoidPointer user);
+	//public static partial int ini_parse_string_length(ReadOnlyCharPointer @string, size_t length, ini_handler handler, VoidPointer user);
 
 	/* Chars that begin a start-of-line comment. Per Python configparser, allow
 	   both ; and # comments at the start of a line by default. */
