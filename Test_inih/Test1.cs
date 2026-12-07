@@ -1,5 +1,7 @@
 ﻿namespace Test_inih;
 
+#pragma warning disable IDE1006 // Naming Styles
+
 [TestClass]
 public sealed class Test1
 {
@@ -27,8 +29,7 @@ public sealed class Test1
 	[TestMethod]
 	public void normal()
 	{
-		string consoleOut;
-		var result = parse("normal.ini", out consoleOut);
+		var result = parse("normal.ini", out var consoleOut);
 		Assert.AreEqual(0, result);
 
 		const string expectedOutput = @"... [section1]
@@ -70,8 +71,7 @@ normal.ini: e=0 user=100
 	[TestMethod]
 	public void no_file()
 	{
-		string consoleOut;
-		var result = parse("no_file.ini", out consoleOut);
+		var result = parse("no_file.ini", out var consoleOut);
 		Assert.AreEqual(-1, result);
 
 		Assert.AreEqual("no_file.ini: e=-1 user=0" + Environment.NewLine, consoleOut);

@@ -119,7 +119,7 @@ public static partial class ini
 #endif
 		return (Pointer<char>)s;
 	}
-	static Pointer<char> ini_find_chars_or_comment(ConstPointer<char> s, string chars) =>  ini_find_chars_or_comment(s, chars.AsConstPointer());
+	//static Pointer<char> ini_find_chars_or_comment(ReadOnlyCharPointer s, string chars) => ini_find_chars_or_comment(s, chars.Pointer);
 
 	/* Similar to strncpy, but ensures dest (size bytes) is
 	   NUL-terminated, and doesn't pad with NULs. */
@@ -135,7 +135,7 @@ public static partial class ini
 		throw new NotImplementedException();
 	}
 	public static partial int ini_parse_stream(ini_reader reader, VoidPointer stream, ini_handler handler,
-						 VoidPointer user)
+						VoidPointer user)
 	{
 		/* Uses a fair bit of stack (use heap instead if you need to) */
 		#if INI_USE_STACK
@@ -180,7 +180,7 @@ public static partial class ini
 		#endif
 
 		/* Scan through stream line by line */
-		while (reader(line, (int)max_line, stream) != VoidPointer.Null)
+		while (reader(line, (int)max_line, stream) != null)
 		{
 			offset = strlen(line);
 
@@ -207,7 +207,7 @@ public static partial class ini
 			/* If line exceeded INI_MAX_LINE bytes, discard till end of line. */
 			if (offset == max_line - 1 && line[offset - 1] != '\n')
 			{
-				while (reader(abyss, SizeOf(abyss), stream) != VoidPointer.Null)
+				while (reader(abyss, SizeOf(abyss), stream) != null)
 				{
 					if (!error)
 						error = lineno;
@@ -235,7 +235,7 @@ public static partial class ini
 			else if (x_(prev_name) && x_(start) && start > line)
 			{
 #if INI_ALLOW_INLINE_COMMENTS
-				end = ini_find_chars_or_comment(start, VoidPointer.Null);
+				end = ini_find_chars_or_comment(start, null);
 				x(end) = '\0';
 				ini_rstrip(start, end);
 #endif
@@ -277,7 +277,7 @@ public static partial class ini
 					name = ini_rstrip(start, end);
 					value = end + 1;
 					#if INI_ALLOW_INLINE_COMMENTS
-					end = ini_find_chars_or_comment(value, VoidPointer.Null);
+					end = ini_find_chars_or_comment(value, null);
 					x(end) = '\0';
 					#endif
 					value = ini_lskip(value);
@@ -341,45 +341,45 @@ public static partial class ini
 
 	/* An ini_reader function to read the next line from a @string buffer. This
 	   is the fgets() equivalent used by ini_parse_string(). */
-	static Pointer<char> ini_reader_string(Pointer<char> str, int num, VoidPointer stream)
-	{
-		Pointer<ini_parse_string_ctx> ctx = (Pointer<ini_parse_string_ctx>)stream;
-		ConstPointer<char> ctx_ptr = x(ctx).ptr;
-		size_t ctx_num_left = x(ctx).num_left;
-		Pointer<char> strp = str;
-		char c;
+	//static Pointer<char> ini_reader_string(Pointer<char> str, int num, VoidPointer stream)
+	//{
+	//	Pointer<ini_parse_string_ctx> ctx = (Pointer<ini_parse_string_ctx>)stream;
+	//	ReadOnlyCharPointer ctx_ptr = x(ctx).ptr;
+	//	size_t ctx_num_left = x(ctx).num_left;
+	//	Pointer<char> strp = str;
+	//	char c;
 
-		if (ctx_num_left == 0 || num < 2)
-			return VoidPointer.Null;
+	//	if (ctx_num_left == 0 || num < 2)
+	//		return null;
 
-		while (num > 1 && ctx_num_left != 0)
-		{
-			c = x(ctx_ptr++);
-			ctx_num_left--;
-			x(strp++) = c;
-			if (c == '\n')
-				break;
-			num--;
-		}
+	//	while (num > 1 && ctx_num_left != 0)
+	//	{
+	//		c = x(ctx_ptr++);
+	//		ctx_num_left--;
+	//		x(strp++) = c;
+	//		if (c == '\n')
+	//			break;
+	//		num--;
+	//	}
 
-		x(strp) = '\0';
-		x(ctx).ptr = ctx_ptr;
-		x(ctx).num_left = ctx_num_left;
-		return str;
-	}
-
-	/* See documentation in header file. */
-	public static partial int ini_parse_string(ConstPointer<char> @string, ini_handler handler, VoidPointer user) => ini_parse_string_length(@string, strlen(@string), handler, user);
+	//	x(strp) = '\0';
+	//	x(ctx).ptr = ctx_ptr;
+	//	x(ctx).num_left = ctx_num_left;
+	//	return str;
+	//}
 
 	/* See documentation in header file. */
-	public static partial int ini_parse_string_length(ConstPointer<char> @string, size_t length,
-								ini_handler handler, VoidPointer user)
-	{
-		ini_parse_string_ctx ctx;
+	//public static partial int ini_parse_string(ReadOnlyCharPointer @string, ini_handler handler, VoidPointer user) => ini_parse_string_length(@string, strlen(@string), handler, user);
 
-		ctx.ptr = @string;
-		ctx.num_left = length;
-		return ini_parse_stream((ini_reader)ini_reader_string, ref ctx, handler,
-								user);
-	}
+	/* See documentation in header file. */
+	//public static partial int ini_parse_string_length(ReadOnlyCharPointer @string, size_t length,
+	//							ini_handler handler, VoidPointer user)
+	//{
+	//	ini_parse_string_ctx ctx;
+
+	//	ctx.ptr = @string;
+	//	ctx.num_left = length;
+	//	return ini_parse_stream((ini_reader)ini_reader_string, ref ctx, handler,
+	//							user);
+	//}
 }
