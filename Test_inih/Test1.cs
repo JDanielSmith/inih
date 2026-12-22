@@ -5,6 +5,7 @@
 [TestClass]
 public sealed class Test1
 {
+	static int user = 100;
 
 	static int parse(string fname, out string consoleOut)
 	{
@@ -17,22 +18,22 @@ public sealed class Test1
 			Console.SetOut(stringWriter);
 
 			result = unittest.parse(fname);
+			user++;
+
 			consoleOut = stringWriter.ToString();
 		}
 		finally
 		{
 			Console.SetOut(originalOut);
 		}
+
 		return result;
 	}
 
 	[TestMethod]
 	public void normal()
 	{
-		var result = parse("normal.ini", out var consoleOut);
-		Assert.AreEqual(0, result);
-
-		const string expectedOutput = @"... [section1]
+		const string expectedOutput_ = @"... [section1]
 ... one=This is a test;
 ... two=1234;
 ... [ section 2 ]
@@ -53,19 +54,18 @@ public sealed class Test1
 ... funny2=with : colons;
 ... funny3=two = equals;
 ... funny4=two : colons;
-normal.ini: e=0 user=100
 ";
-		var actualLines = consoleOut.Split([Environment.NewLine], StringSplitOptions.None);
+		var expectedOutput = $"{expectedOutput_}normal.ini: e=0 user={user}{Environment.NewLine}";
 		var expectedLines = expectedOutput.Split([Environment.NewLine], StringSplitOptions.None);
-		Assert.HasCount(expectedLines.Length, actualLines);
 
+		var result = parse("normal.ini", out var consoleOut);
+		Assert.AreEqual(0, result);
+		var actualLines = consoleOut.Split([Environment.NewLine], StringSplitOptions.None);
+		Assert.HasCount(expectedLines.Length, actualLines);
 		for (int i = 0; i < expectedLines.Length; i++)
 		{
 			Assert.AreEqual(expectedLines[i], actualLines[i], $"Line {i + 1} does not match.");
 		}
-
-		//Assert.AreEqual(expectedOutput, consoleOut);
-
 	}
 
 	[TestMethod]
