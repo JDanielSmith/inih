@@ -1,7 +1,7 @@
 project('inih',
     ['c'],
     license : 'BSD-3-Clause',
-    version : '62',
+    version : '63',
     default_options : ['cpp_std=c++11'],
     meson_version: '>=0.56.0'
 )
@@ -50,6 +50,14 @@ else
     if max_line_length != 200
         arg_static += ['-DINI_MAX_LINE=' + max_line_length.to_string()]
     endif
+    max_section_length = get_option('max_section_length')
+    if max_section_length != 50
+        arg_static += ['-DINI_MAX_SECTION=' + max_section_length.to_string()]
+    endif
+    max_name_length = get_option('max_name_length')
+    if max_name_length != 50
+        arg_static += ['-DINI_MAX_NAME=' + max_name_length.to_string()]
+    endif
     initial_malloc_size = get_option('initial_malloc_size')
     if initial_malloc_size != 200
         arg_static += ['-DINI_INITIAL_ALLOC=' + initial_malloc_size.to_string()]
@@ -74,12 +82,20 @@ inc_inih = include_directories('.')
 
 src_inih = files('ini.c')
 
+# Android packages shared libraries without the versioned filenames Meson
+# normally creates for soversion. Keep the ABI version on other platforms.
+if host_machine.system() == 'android'
+    library_kwargs = {}
+else
+    library_kwargs = {'soversion': '0'}
+endif
+
 lib_inih = library('inih',
     [src_inih],
     include_directories : inc_inih,
     c_args : [arg_static, extra_args],
     install : distro_install,
-    soversion : '0',
+    kwargs : library_kwargs,
     gnu_symbol_visibility: 'hidden'
 )
 
@@ -119,7 +135,7 @@ if get_option('with_INIReader')
         include_directories : inc_INIReader,
         dependencies : inih_dep,
         install : distro_install,
-        soversion : '0',
+        kwargs : library_kwargs,
         gnu_symbol_visibility: 'hidden'
     )
 
